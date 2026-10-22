@@ -2,4 +2,13 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
-*.log.tmp
+
+# local only, not part of the repo
+_archive_old_version/
+*_Tutor_Notes*
+FF_Tutor_Notes/
+~$*
+LinkedIn_*
+
+# Ken French data files are downloaded by the notebook, not redistributed
+data/*.zip
