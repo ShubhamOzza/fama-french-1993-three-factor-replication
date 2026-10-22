@@ -12,3 +12,4 @@ LinkedIn_*
 
 # Ken French data files are downloaded by the notebook, not redistributed
 data/*.zip
+data/usrec.csv
