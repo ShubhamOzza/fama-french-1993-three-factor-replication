@@ -33,3 +33,17 @@ Two pieces needed care:
 Tests use synthetic data only to check formulas: OLS against statsmodels, the SMB and HML formulas, the market weights, the bond return, the bootstrap under the null, and that every 5x5 target grid in paper/targets.json is complete.
 
 Code: src/ff93/*.py, tests/test_ff93.py.
+
+## 4. The full run
+
+One command, python -m ff93.run_all, downloads the data, builds the factors, runs every table on both periods with 10,000 bootstrap draws per model, and writes reports/results.json and the figures. It takes about 20 seconds.
+
+What I saw first:
+
+- The rebuilt SMB and HML correlate with French's published series at 0.99999 and never differ by more than half a basis point a month, so the six-portfolio formulas are right and the published factors are still built the 1993 way.
+- 22 of the 23 registered checks pass. The one that fails is the SMB+HML intercepts: their average gap to the paper is 0.053% a month against a tolerance of 0.05%. The slopes and R² of the same regressions pass easily.
+- All nine claims hold on 1963 to 1991. After 1991 six hold. The three that fail are the CAPM's E/P pattern, the January seasonals in SMB and HML, and the three-factor intercepts being less than half the CAPM's. The last is the most important, and the notebook spends a section on it.
+- The bond approximation is good for LTG and CB levels and volatility but shows lag-1 autocorrelation of about 0.3 against the paper's 0.05. FRED's yields are monthly averages, not month-end values, and averaging smooths the series. DEF is the weakest part: its slopes in the TERM+DEF regression come out at about a third of the paper's.
+- Scoring the claims on the paper's own printed numbers found a mistake in my registration. Claim c3 says adding SMB and HML raises R² for all 25 portfolios, but the paper prints 0.92 for the Big-2 portfolio in both Table 4 and Table 6, so on its own numbers the claim fails by a tie at two decimals. My computed R² rises in all 25. I keep c3 as registered and report both.
+
+The October figures moved to the local archive; the new ones are in figures/.
