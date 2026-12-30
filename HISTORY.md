@@ -16,3 +16,20 @@ Two decisions from the reading:
 - The paper's F-test (Table 9c) pools 25 stock and 7 bond regressions. Without the bond portfolios I can only run it on the 25 stock regressions, so its values are context, not targets.
 
 The old notebook moved to notebooks/_october_version.ipynb so its numbers can be compared with the new code. The tutor notes and LinkedIn draft stay local.
+
+## 2. Pre-registration
+
+Before computing anything new I wrote every setting into config.yaml and committed it on its own: the sample (July 1963 to December 1991, 342 months), how RM, SMB, HML, TERM and DEF are built, the five regression models, the bootstrap for the F-test, a tolerance for each table and nine of the paper's claims to test on both periods. Tables 2, 6 and 9 and the GRS test had already been run in October, so the file says their tolerances were set after seeing them. Everything else was registered blind.
+
+## 3. The package and its tests
+
+I split the work into a package, src/ff93, with one module per stage: data.py (French and FRED downloads, cached in data/ and not committed), factors.py (RM from the 25 portfolios' market values, SMB and HML from the six 2x3 portfolios, LTG and CB from yields), regress.py (OLS with the paper's adjusted R², the Table 9c F-statistic and its bootstrap, the GRS test, the January dummy regression) and replicate.py, which builds each table and sets it next to the paper's numbers.
+
+Two pieces needed care:
+
+- The bond return. FRED gives yields, not returns. Each month I price a 20-year bond with last month's yield as its coupon (so it starts at par) at this month's yield and one month less to maturity, and add a month of coupon. A unit test checks that the return is the coupon when the yield does not move, and another that a one-point rise in yields costs about 10%.
+- The F-test. Table 9c's formula and the GRS statistic look different, but they are the same quadratic form in the intercepts once the factor covariance is written out. A test checks they agree to within 1% on synthetic data; the only difference is dividing the factor covariance by T or T-1.
+
+Tests use synthetic data only to check formulas: OLS against statsmodels, the SMB and HML formulas, the market weights, the bond return, the bootstrap under the null, and that every 5x5 target grid in paper/targets.json is complete.
+
+Code: src/ff93/*.py, tests/test_ff93.py.
