@@ -47,3 +47,13 @@ What I saw first:
 - Scoring the claims on the paper's own printed numbers found a mistake in my registration. Claim c3 says adding SMB and HML raises R² for all 25 portfolios, but the paper prints 0.92 for the Big-2 portfolio in both Table 4 and Table 6, so on its own numbers the claim fails by a tie at two decimals. My computed R² rises in all 25. I keep c3 as registered and report both.
 
 The October figures moved to the local archive; the new ones are in figures/.
+
+## 5. The write-up
+
+The notebook (notebooks/Fama_French_1993_Replication.ipynb) follows the paper's order: data, the factor rebuild, design choices, then Tables 1 to 11, the years after the paper and a re-evaluation. Every regression runs live in the notebook from the downloaded data; only the bootstrap draws are read from results.json. Each step has a cell before it that says what it does and why, and a cell after it that reads the result against the paper. Every number in those cells, in the README and on the project page is a token filled from results.json, targets.json or config.yaml, and two tests fail if any document falls out of date.
+
+Fact-checking the text against the paper turned up three things I fixed: my section references were wrong (the regressions are Section 4, the intercepts Section 5 and the January and E/P checks Section 6, not the subsections I first wrote), a "paper flags this cell" sentence I could not find in the paper became a statement about its numbers, and pipe characters in claim text broke two markdown tables until the renderer escaped them. I ran the humanizer pass and the deliverable linter on every prose file; the linter's remaining hits are minus signs in formulas and command-line flags.
+
+## 6. Portfolio card
+
+tools/make_card.py writes reports/card.json for the portfolio site. Its text is rendered from results.json and its thumbnail is drawn from the 25 CAPM and three-factor intercepts of 1963 to 1991, so the card has no typed numbers.

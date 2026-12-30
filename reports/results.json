@@ -5122,6 +5122,7 @@
   "jan_excess_small_mean": 6.2611938,
   "smb_hml_a_gap": 0.052907228512718014,
   "c5_ratio_oos": 0.7282105899091963,
+  "oos_grs3_tiny": true,
   "c5_ratio": 0.3663985379090597
  }
 }

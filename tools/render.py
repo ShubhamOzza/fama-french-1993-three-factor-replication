@@ -78,8 +78,8 @@ def _table_rows(ctx: dict, name: str):
 
 def markdown_table(ctx: dict, name: str) -> str:
     cols, rows = _table_rows(ctx, name)
-    out = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    out += ["| " + " | ".join(r) + " |" for r in rows]
+    out = ["| " + " | ".join(c.replace("|", "\\|") for c in cols) + " |", "|" + "---|" * len(cols)]
+    out += ["| " + " | ".join(v.replace("|", "\\|") for v in r) + " |" for r in rows]
     return "\n".join(out)
 
 

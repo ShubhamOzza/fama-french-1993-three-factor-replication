@@ -214,7 +214,8 @@ def prose(res: dict, tg: dict, cfg: dict) -> dict:
         "jan_resid_small_max_t": float(np.max(np.abs(p["table10"]["resid3_t_b"][0]))),
         "jan_excess_small_mean": float(np.mean(p["table10"]["excess_b"][0])),
         "smb_hml_a_gap": res["regressions_vs_paper"]["smb_hml"]["a"]["mean_abs_gap"],
-        "c5_ratio_oos": o["claims"]["detail"]["c5_ratio"], "c5_ratio": p["claims"]["detail"]["c5_ratio"],
+        "c5_ratio_oos": o["claims"]["detail"]["c5_ratio"],
+        "oos_grs3_tiny": bool(orr["three_factor"]["grs_p"] < 0.001), "c5_ratio": p["claims"]["detail"]["c5_ratio"],
     }
     return {k: (float(v) if isinstance(v, (np.floating,)) else v) for k, v in out.items()}
 
