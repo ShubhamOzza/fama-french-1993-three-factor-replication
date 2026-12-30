@@ -1,0 +1,96 @@
+# Every setting of the replication. Committed on its own before any new result was computed.
+# Tables 2, 6 and 9 (CAPM, SMB+HML and three-factor intercepts) and the GRS test were already run in
+# October 2026 (see HISTORY.md, entry 1), so their tolerances below are registered after seeing them.
+# Everything else (the factor rebuild, Tables 1, 3, 4, 5, 7a, 9c, 10, 11 and the claims) is registered blind.
+
+paper:
+  citation: "Fama, E. F. and French, K. R. (1993). Common risk factors in the returns on stocks and bonds. Journal of Financial Economics 33, 3-56."
+  doi: "10.1016/0304-405X(93)90023-5"
+
+data:
+  french_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+  french_files:
+    portfolios_25: "25_Portfolios_5x5_CSV.zip"
+    portfolios_6: "6_Portfolios_2x3_CSV.zip"
+    factors: "F-F_Research_Data_Factors_CSV.zip"
+    ep: "Portfolios_Formed_on_E-P_CSV.zip"
+    dp: "Portfolios_Formed_on_D-P_CSV.zip"
+  fred_url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
+  fred:
+    gov_long_early: LTGOVTBD   # long-term US government bond yield, ends June 2000
+    gov_long_late: GS20        # 20-year constant maturity Treasury, used from the month after LTGOVTBD ends
+    corporate: AAA             # Moody's seasoned Aaa corporate bond yield
+  refresh: false               # true re-downloads every file; the run records the CRSP vintage line of each file
+
+periods:
+  paper: {start: "1963-07", end: "1991-12"}   # 342 months, Table 2 title
+  out_of_sample: {start: "1992-01"}           # to the last month in French's files
+
+factors:
+  market: rebuilt              # RM = value-weighted return on the 25 portfolios (Table 2 note)
+  market_weights: "n_firms * average market cap, start of month"
+  smb_hml: rebuilt             # from the six 2x3 portfolios with the Table 9c note formulas
+  published_check: true        # compare with French's published SMB and HML
+
+bonds:                         # TERM and DEF are approximated, not measured (Ibbotson returns are not free)
+  maturity_years: 20
+  coupons_per_year: 2
+  method: "par bond priced at last month's yield, repriced one month later at this month's yield, plus one month of coupon"
+  term: "LTG - RF"
+  def: "CB - LTG"
+
+regressions:
+  models:
+    term_def: [TERM, DEF]                       # Table 3
+    capm: [RM-RF]                               # Table 4
+    smb_hml: [SMB, HML]                         # Table 5
+    three_factor: [RM-RF, SMB, HML]             # Table 6
+    five_factor: [RM-RF, SMB, HML, TERM, DEF]   # Table 7a
+  r2: adjusted                                  # Table 3 note
+  near_zero_intercept: 0.1                      # percent per month, the paper's yardstick (p.49)
+
+f_test:                        # Table 9c statistic on the 25 stock regressions
+  bootstrap_reps: 10000
+  seed: 19930
+  grs: true                    # Gibbons, Ross and Shanken (1989), my addition
+
+table1:
+  formation_month: 7           # values at portfolio formation (July of year t), years 1963-1991
+
+table10:
+  january_month: 1
+
+table11:
+  portfolios: ["<= 0", "Lo 20", "Qnt 2", "Qnt 3", "Qnt 4", "Hi 20"]
+
+tolerance:
+  # registered after the October run
+  table2_factor_mean_abs: 0.05          # percent per month
+  table2_factor_std_abs: 0.15
+  table2_port_mean_abs_avg: 0.05        # average |gap| over the 25 portfolios
+  table2_port_corr: 0.95
+  slope_abs_avg: 0.05                   # average |gap| of b, s or h over 25 cells
+  slope_corr: 0.95
+  r2_abs_avg: 0.03
+  intercept_abs_avg: 0.05
+  # registered blind
+  factor_rebuild_corr: 0.99             # my SMB and HML against French's published ones
+  table1_log_size_corr: 0.95
+  table1_beme_rel_avg: 0.15
+  table1_share_corr: 0.95
+  table1_firms_corr: 0.90
+  bond_std_rel: 0.25                    # my LTG and CB standard deviations against Table 2
+  table10_factor_b_abs: 0.5
+  table11_abs_avg: 0.08                 # intercepts and slopes of the E/P and D/P regressions
+  alpha: 0.05
+
+claims:                                 # the paper's findings, tested on the paper's period and after it
+  c1: "SMB slopes fall from the smallest to the biggest size quintile in every BE/ME column (three-factor model)"
+  c2: "HML slopes rise from the lowest to the highest BE/ME quintile in every size row (three-factor model)"
+  c3: "Adding SMB and HML to the market raises adjusted R2 for all 25 portfolios"
+  c4: "With the three stock factors added, mean |m| and mean |d| fall below a quarter of their TERM+DEF-only values"
+  c5: "Mean |a| of the three-factor model is at most half that of the CAPM"
+  c6: "The intercept F-statistic is lower for the three-factor model than for the CAPM and for SMB+HML"
+  c7: "Three-factor intercepts on the five positive E/P portfolios are all within 0.1% a month of zero"
+  c8: "CAPM intercepts on the positive E/P portfolios rise from the lowest to the highest E/P quintile"
+  c9: "SMB and HML have January dummies with t above 2"
